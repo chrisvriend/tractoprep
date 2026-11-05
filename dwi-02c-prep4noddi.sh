@@ -108,10 +108,24 @@ if [[ ! -f "$bval_file" ]]; then
     exit 1
 fi
 
-read -r line <"$bval_file"
-IFS=" " read -ra values <<<"$line"
-unique_values=$(printf "%s\n" "${values[@]}" | awk '$1 > 0' | sort -u)
-Nshells=$(echo "$unique_values" | wc -w)
+Nshells=$(
+    awk '
+        {
+            for (i = 1; i <= NF; i++) {
+                if ($i + 0 > 0)
+                    shells[$i + 0] = 1
+            }
+        }
+        END {
+            n = 0
+            for (shell in shells)
+                n++
+            print n
+        }
+    ' "$bval_file"
+)
+
+log "$BLUE" "Found $Nshells distinct positive b-values in $bval_file"
 
 if ((Nshells == 1)); then
     log "$YELLOW" "DWI ${subj}${sessionpath} is single shell | skipping NODDI"
