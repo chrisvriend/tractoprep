@@ -344,7 +344,9 @@ mv ${DWIout}.eddy_movement_rms ${DWIout}.eddy_outlier_report \
     "${subj}${sessionfile}space-dwi_label-cnr-maps_desc-preproc_dwi.nii.gz" ./eddyqc
 
 rsync -rltpDv eddyqc/* "${outputdir}/dwi-preproc/${subj}${sessionpath}qc"
-rm -r eddyqc
+
+# pipefail save
+rm -rf eddyqc || { sleep 2; rm -rf eddyqc; } || { sleep 2 ; rm -rf eddyqc; } || true 
 
 rsync -rltpDv ${subj}${sessionfile}*acqparams.tsv "${subj}${sessionfile}space-dwi_desc-preproc.eddy.json" \
     ${subj}${sessionfile}space-dwi*_dwi.* "${subj}${sessionfile}space-dwi_desc-brain_mask.nii.gz" \
