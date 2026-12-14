@@ -555,19 +555,19 @@ if [[ "$multirun" == true ]]; then
     mrmath "${unwarped}" mean \
         ${subj}${sessionfile}space-dwi_desc-nodif_dwi.nii.gz -axis 3 -force
 
-    # mean of the uncorrected b0s, in the native (distorted) space that
-    # eddy's imain sits in
-    dwiextract -nthreads ${nthreads} "$cat_nii" - -bzero \
-        -fslgrad "$cat_bvec" "$cat_bval" |
-        mrmath - mean ${subj}${sessionfile}space-dwi_desc-meanb0-uncorrected_dwi.nii.gz -axis 3 -force
+    # # mean of the uncorrected b0s, in the native (distorted) space that
+    # # eddy's imain sits in
+    # dwiextract -nthreads ${nthreads} "$cat_nii" - -bzero \
+    #     -fslgrad "$cat_bvec" "$cat_bval" |
+    #     mrmath - mean ${subj}${sessionfile}space-dwi_desc-meanb0-uncorrected_dwi.nii.gz -axis 3 -force
 
-    # rigid-register the topup mid-space mean b0 onto the native distorted
-    # mean b0, so the brain mask ends up in the space eddy expects
-    antsRegistrationSyN.sh -d 3 -m ${subj}${sessionfile}space-dwi_desc-nodif_dwi.nii.gz \
-        -f ${subj}${sessionfile}space-dwi_desc-meanb0-uncorrected_dwi.nii.gz \
-        -o ${subj}${sessionfile}rigidreg -t r -n ${nthreads} -p d
-    mv ${subj}${sessionfile}rigidregWarped.nii.gz ${subj}${sessionfile}space-dwi_desc-nodif_dwi.nii.gz
-    rm -f *rigidreg*
+    # # rigid-register the topup mid-space mean b0 onto the native distorted
+    # # mean b0, so the brain mask ends up in the space eddy expects
+    # antsRegistrationSyN.sh -d 3 -m ${subj}${sessionfile}space-dwi_desc-nodif_dwi.nii.gz \
+    #     -f ${subj}${sessionfile}space-dwi_desc-meanb0-uncorrected_dwi.nii.gz \
+    #     -o ${subj}${sessionfile}rigidreg -t r -n ${nthreads} -p d
+    # mv ${subj}${sessionfile}rigidregWarped.nii.gz ${subj}${sessionfile}space-dwi_desc-nodif_dwi.nii.gz
+    # rm -f *rigidreg*
 
     if [[ ! -f ${dwiworkdir}/${subj}${sessionfile}space-dwi_desc-brain_mask.nii.gz ]]; then
         mri_synthstrip \
